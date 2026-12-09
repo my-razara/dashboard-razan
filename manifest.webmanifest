@@ -1,6 +1,6 @@
 {
-  "name": "Tracker Kerjaan — Razan",
-  "short_name": "Tracker Razan",
+  "name": "Dashboard Razan",
+  "short_name": "Dashboard Razan",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

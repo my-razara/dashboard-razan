@@ -2,13 +2,13 @@
    biar dashboard tetap kebuka walau koneksi ke github.io lagi diputus.
    Data kerjaan TIDAK disimpan di sini (selalu langsung ke Google Apps Script). */
 var PREFIX = 'razan-tracker-';
-var CACHE = PREFIX + 'v1';
+var CACHE = PREFIX + 'v2';
 var CHART = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js';
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all([
-      c.addAll(['./', 'manifest.webmanifest', 'icon.svg']).catch(function () {}),
+      c.addAll(['./', 'manifest.webmanifest', 'icon.svg', 'tuton/index.html?embed=1', 'tuton/assets/style.css', 'tuton/assets/app.js']).catch(function () {}),
       fetch(CHART, { mode: 'cors' }).then(function (r) { if (r.ok) return c.put(CHART, r); }).catch(function () {})
     ]);
   }).then(function () { return self.skipWaiting(); }));
@@ -35,7 +35,7 @@ self.addEventListener('fetch', function (e) {
   if (/(^|\.)script\.google(usercontent)?\.com$/.test(url.hostname)) return;
 
   /* Halaman dashboard: ambil versi terbaru dulu, kalau gagal/lama pakai salinan. */
-  if (req.mode === 'navigate' && url.origin === self.location.origin) {
+  if (req.mode === 'navigate' && url.origin === self.location.origin && url.pathname === new URL('./', self.location).pathname) {
     e.respondWith(
       Promise.race([fetch(req), timeout(6000)]).then(function (res) {
         if (res && res.ok) {
