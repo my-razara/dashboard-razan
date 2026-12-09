@@ -1,0 +1,8 @@
+{
+  "appId": "com.razara.dashboard",
+  "appName": "Dashboard Razan",
+  "webDir": "www",
+  "backgroundColor": "#EEF7FA",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
