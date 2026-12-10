@@ -2,13 +2,13 @@
    biar dashboard tetap kebuka walau koneksi ke github.io lagi diputus.
    Data kerjaan TIDAK disimpan di sini (selalu langsung ke Google Apps Script). */
 var PREFIX = 'razan-tracker-';
-var CACHE = PREFIX + 'v2';
+var CACHE = PREFIX + 'v3';
 var CHART = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js';
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all([
-      c.addAll(['./', 'manifest.webmanifest', 'icon.svg', 'tuton/index.html?embed=1', 'tuton/assets/style.css', 'tuton/assets/app.js']).catch(function () {}),
+      c.addAll(['./', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'tuton/index.html?embed=1', 'tuton/assets/style.css', 'tuton/assets/app.js']).catch(function () {}),
       fetch(CHART, { mode: 'cors' }).then(function (r) { if (r.ok) return c.put(CHART, r); }).catch(function () {})
     ]);
   }).then(function () { return self.skipWaiting(); }));
