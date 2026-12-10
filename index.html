@@ -324,7 +324,7 @@
 
   .page:not(.hidden) { animation: pageIn .42s var(--ease); }
   @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } }
-  .entering .job, .entering .tile, .entering .stat { animation: rise .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+  .entering .job:nth-child(-n+12), .entering .tile:nth-child(-n+12), .entering .stat { animation: rise .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
   @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.98); } }
 .entering .job:nth-child(1),.entering .tile:nth-child(1),.entering .stat:nth-child(1){--i:0}
 .entering .job:nth-child(2),.entering .tile:nth-child(2),.entering .stat:nth-child(2){--i:1}
@@ -344,6 +344,8 @@
   .modal { animation: modalIn .4s var(--spring); }
   @keyframes modalIn { from { transform: translateY(18px) scale(.95); opacity: 0; } }
 
+  .job, .tile { content-visibility: auto; contain-intrinsic-size: auto 96px; }
+  .more-wrap { grid-column: 1 / -1; display: flex; justify-content: center; padding: 8px 0 4px; }
   .tb-btn { height: 42px; min-width: 42px; padding: 0 12px; border-radius: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 700; flex: none; }
   .tb-btn kbd { font: 600 11px 'JetBrains Mono', monospace; padding: 2px 6px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
   .tb-btn:hover { color: var(--sea); border-color: var(--sea-2); }
@@ -533,7 +535,7 @@
       <section id="pageKerjaan" class="page hidden">
         <div class="card">
           <div class="toolbar">
-            <label class="search"><span>🔍</span><input id="qJobs" placeholder="Cari nama klien atau catatan..." oninput="renderJobs()" /></label>
+            <label class="search"><span>🔍</span><input id="qJobs" placeholder="Cari nama klien atau catatan..." oninput="searchJobs()" /></label>
             <select class="select" id="fJenisFilter" onchange="renderJobs()"></select>
           </div>
           <div class="chips" id="statusChips" style="margin-bottom:14px;">
@@ -550,7 +552,7 @@
       <section id="pageKlien" class="page hidden">
         <div class="card">
           <div class="toolbar">
-            <label class="search"><span>🔍</span><input id="qClients" placeholder="Cari klien..." oninput="renderClients()" /></label>
+            <label class="search"><span>🔍</span><input id="qClients" placeholder="Cari klien..." oninput="searchClients()" /></label>
           </div>
           <div class="grid2" id="clientList"></div>
         </div>
@@ -1103,13 +1105,18 @@ try { localStorage.removeItem('tracker_cache_v3'); } catch(e){} // buang cache v
 function readLocalCache(){
   try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null'); } catch(e){ return null; }
 }
-function writeLocalCache(){
+let _wlcT = null;
+function writeLocalCache(){ clearTimeout(_wlcT); _wlcT = setTimeout(writeLocalCacheNow, 600); }
+addEventListener('pagehide', ()=>{ if(_wlcT){ clearTimeout(_wlcT); writeLocalCacheNow(); } });
+function writeLocalCacheNow(){
+  _wlcT = null;
   try {
     const safeJobs = jobs.map(j=>{ const o = Object.assign({}, j); CRED_FIELDS.forEach(k=>delete o[k]); return o; });
     localStorage.setItem(LOCAL_KEY, JSON.stringify({ jobs: safeJobs, notes, at: Date.now() }));
   } catch(e){}
 }
 function clearLocalCache(){
+  clearTimeout(_wlcT); _wlcT = null;
   try { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem('tracker_cache_v3'); } catch(e){}
 }
 
@@ -1192,9 +1199,12 @@ async function save(fn, ...args){
 function renderAll(){
   if(currentClient && !document.getElementById('mClient').classList.contains('hidden')) renderClientCreds();
   renderStats();
-  renderChart();
-  renderJobs();
-  renderClients();
+  if(tab==='ringkasan') renderChart();
+  if(tab==='kerjaan') renderJobs();
+  if(tab==='klien') renderClients(); else document.getElementById('cKlien').textContent = clientGroups().length;
+}
+// Daftar nama untuk saran di form kerjaan: baru dibuat saat form dibuka.
+function fillClientNames(){
   document.getElementById('clientNames').innerHTML =
     clientGroups().map(c=>`<option value="${esc(c.nama)}"></option>`).join('');
 }
@@ -1299,6 +1309,10 @@ function go(page, opts){
   toggleSide(false);
   if(!(opts && opts.keepScroll)) window.scrollTo(0, 0);
   try { if(location.hash !== '#'+page) history.replaceState(null, '', '#'+page); } catch(e){}
+  if(page==='ringkasan') renderChart();
+  if(page==='kerjaan') renderJobs();
+  if(page==='klien') renderClients();
+  if(page==='gratisan') renderFreebieLists();
   if(page==='catatan') loadNotes();
   if(page==='arsip') loadArchive();
   if(page==='gratisan') loadFreebies();
@@ -1414,8 +1428,31 @@ function renderJobs(){
     box.innerHTML = `<div class="empty"><span class="empty-emoji">${jobs.length ? '🔎' : '🌊'}</span>${jobs.length ? 'Gak ada yang cocok sama filternya.' : 'Belum ada kerjaan. Klik “Kerjaan baru” buat mulai.'}</div>`;
     return;
   }
-  box.innerHTML = list.map(jobCard).join('');
+  const sig = [quick, statusChip, document.getElementById('fJenisFilter').value, document.getElementById('qJobs').value, monthCursor].join('|');
+  if(sig !== renderJobs._sig){ renderJobs._sig = sig; jobLimit = PAGE_JOBS; }
+  box.innerHTML = list.slice(0, jobLimit).map(jobCard).join('') + moreBtn(list.length, jobLimit, 'jobs');
 }
+
+// Daftar panjang ditampilkan bertahap supaya tetap enteng walau datanya ribuan.
+const PAGE_JOBS = 40, PAGE_CLIENTS = 60, PAGE_MINI = 30;
+let jobLimit = PAGE_JOBS, clientLimit = PAGE_CLIENTS;
+function moreBtn(total, shown, kind){
+  if(total <= shown) return '';
+  return `<div class="more-wrap"><button class="btn btn-soft more-btn" data-kind="${kind}" onclick="showMore('${kind}')">Tampilkan lebih banyak <span class="mono">(${shown} dari ${total})</span></button></div>`;
+}
+function showMore(kind){
+  if(kind==='jobs'){ jobLimit += PAGE_JOBS; renderJobs(); }
+  else { clientLimit += PAGE_CLIENTS; renderClients(); }
+}
+// Otomatis muat lagi waktu tombolnya terlihat saat scroll.
+const moreObs = 'IntersectionObserver' in window ? new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ moreObs.unobserve(e.target); e.target.click(); } });
+}, { rootMargin: '400px' }) : null;
+new MutationObserver(()=>{ if(moreObs) document.querySelectorAll('.more-btn').forEach(b=>moreObs.observe(b)); })
+  .observe(document.documentElement, { childList:true, subtree:true });
+// Ketikan pencarian ditunda sebentar biar gak render tiap huruf.
+function debounced(fn, ms){ return function(){ clearTimeout(fn._d); fn._d = setTimeout(fn, ms||140); }; }
+const searchJobs = debounced(()=>renderJobs()), searchClients = debounced(()=>{ clientLimit = PAGE_CLIENTS; renderClients(); });
 
 function togglePw(id, type){ shown[id+':'+type] = !shown[id+':'+type]; renderJobs(); }
 function copyCred(id, uKey, pKey){
@@ -1450,14 +1487,14 @@ function renderClients(){
     box.innerHTML = '<div class="empty full" style="grid-column:1/-1;"><span class="empty-emoji">🏢</span>Belum ada klien.</div>';
     return;
   }
-  box.innerHTML = list.map(c=>{
+  box.innerHTML = list.slice(0, clientLimit).map(c=>{
     const jenisSet = [...new Set(c.jobs.map(j=>j.jenis))];
     return `<button class="tile" data-nama="${esc(c.nama)}" onclick="openClient(this.dataset.nama)">
       <p class="tile-title">${esc(c.nama)}</p>
       <div class="tile-sub">${c.jobs.length} kerjaan · ${c.proses ? `<span style="color:var(--wait); font-weight:700;">${c.proses} masih proses</span>` : '<span style="color:var(--ok); font-weight:700;">semua beres</span>'}</div>
       <div class="tile-badges">${jenisSet.map(js=>badge(js, JENIS_COLOR[js]||JENIS_COLOR.Lainnya)).join('')}</div>
     </button>`;
-  }).join('');
+  }).join('') + moreBtn(list.length, clientLimit, 'clients');
 }
 
 let currentClient = null;
@@ -1594,6 +1631,7 @@ function checkDup(){
 }
 
 function openJobForm(id, prefillNama){
+  fillClientNames();
   editingId = id || null;
   const j = id ? jobs.find(x=>x.id===id) : null;
   const isEdit = !!j;
@@ -2056,7 +2094,7 @@ function renderFreebieLists(){
   const cnt = document.getElementById('cGratisan');
   if(cnt) cnt.textContent = credsLoaded ? readyClients().length : '…';
   const fl = document.getElementById('freebieList');
-  if(!fl) return;
+  if(!fl || tab!=='gratisan') return;
 
   if(freebies === null){
     fl.innerHTML = '<div class="skeleton" style="height:58px;"></div>';
@@ -2079,26 +2117,26 @@ function renderFreebieLists(){
     rd.innerHTML = '<div class="skeleton" style="height:58px;"></div>';
   } else {
     const ready = readyClients();
-    rd.innerHTML = ready.length ? ready.map(c=>`<div class="mini">
+    rd.innerHTML = ready.length ? ready.slice(0, PAGE_MINI).map(c=>`<div class="mini">
       <div class="mini-ico">🏢</div>
       <div class="mini-main">
         <button class="mini-title" data-nama="${esc(c.nama)}" onclick="openClient(this.dataset.nama)">${esc(c.nama)}</button>
         <div class="mini-sub">${esc(firstFilled(c.jobs,'email'))}</div>
       </div>
       <button class="btn btn-soft btn-sm" data-nama="${esc(c.nama)}" onclick="openFreebie(this.dataset.nama)">Kirim</button>
-    </div>`).join('') : '<div class="empty" style="padding:22px 6px;"><span class="empty-emoji">✨</span>Semua klien yang udah ada emailnya udah dikirimin.</div>';
+    </div>`).join('') + (ready.length > PAGE_MINI ? `<div class="mini-sub" style="text-align:center;padding:8px;">+${ready.length-PAGE_MINI} klien lagi. Kirim satu per satu lewat tombol Kirim, daftar ini ikut berkurang.</div>` : '') : '<div class="empty" style="padding:22px 6px;"><span class="empty-emoji">✨</span>Semua klien yang udah ada emailnya udah dikirimin.</div>';
   }
 
   const sent = clientGroups().filter(c=>firstFilled(c.jobs,'gratisanAt'))
     .sort((a,b)=>String(firstFilled(b.jobs,'gratisanAt')).localeCompare(String(firstFilled(a.jobs,'gratisanAt'))));
-  document.getElementById('freebieSent').innerHTML = sent.length ? sent.map(c=>`<div class="mini">
+  document.getElementById('freebieSent').innerHTML = sent.length ? sent.slice(0, PAGE_MINI).map(c=>`<div class="mini">
       <div class="mini-ico">✅</div>
       <div class="mini-main">
         <button class="mini-title" data-nama="${esc(c.nama)}" onclick="openClient(this.dataset.nama)">${esc(c.nama)}</button>
         <div class="mini-sub">Terkirim ${esc(firstFilled(c.jobs,'gratisanAt'))}${firstFilled(c.jobs,'gratisanTo') ? ' ke '+esc(firstFilled(c.jobs,'gratisanTo')) : ''}</div>
       </div>
       <button class="btn btn-ghost btn-sm" data-nama="${esc(c.nama)}" onclick="openFreebie(this.dataset.nama)">Kirim lagi</button>
-    </div>`).join('') : '<div class="empty" style="padding:22px 6px;">Belum ada gratisan yang dikirim.</div>';
+    </div>`).join('') + (sent.length > PAGE_MINI ? `<div class="mini-sub" style="text-align:center;padding:8px;">Menampilkan ${PAGE_MINI} terbaru dari ${sent.length}.</div>` : '') : '<div class="empty" style="padding:22px 6px;">Belum ada gratisan yang dikirim.</div>';
 }
 
 function toggleAddFreebie(open){
