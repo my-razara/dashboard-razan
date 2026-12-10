@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="no-referrer" />
 <title>Dashboard Razan — Razan</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230B3A53'/%3E%3Cstop offset='.55' stop-color='%230E7FA0'/%3E%3Cstop offset='1' stop-color='%2306B6D4'/%3E%3C/linearGradient%3E%3CclipPath id='c'%3E%3Crect width='64' height='64' rx='18'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='64' height='64' fill='url(%23g)'/%3E%3Cpath d='M-2 46 C10 39 20 52 32 45 S52 38 66 44 V70 H-2Z' fill='%23fff' fill-opacity='.22'/%3E%3Cpath d='M-2 53 C12 47 22 58 34 52 S54 47 66 52 V70 H-2Z' fill='%23fff' fill-opacity='.18'/%3E%3C/g%3E%3Cpath d='M19 30 L28 39 L45 21' fill='none' stroke='%23fff' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='49' cy='13' r='3' fill='%23A5F3FC'/%3E%3C/svg%3E" />
@@ -380,7 +380,6 @@
     .bottombar button:active { transform: scale(.88); }
     .bottombar .bb-fab { width: 54px; height: 54px; margin: -26px auto 0; border-radius: 50%; padding: 0; justify-content: center; color: #fff; background: linear-gradient(135deg, var(--sea), var(--sea-2)); box-shadow: 0 10px 24px rgba(8,145,178,.4); }
     .bottombar .bb-fab svg { width: 26px; height: 26px; }
-    body[data-page=kuliah] .bottombar { display: none; }
     .overlay:not(.pal-overlay) { align-items: flex-end; padding: 0; }
     .overlay:not(.pal-overlay) .modal { border-radius: 26px 26px 0 0; max-height: 92vh; animation: sheetIn .4s var(--ease); }
     @keyframes sheetIn { from { transform: translateY(100%); } }
@@ -440,8 +439,6 @@
       <div class="side-group">Kirim ke klien</div>
       <button class="nav-item" onclick="openPelunasan()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Pelunasan</span></button>
       <button class="nav-item" data-page="gratisan" onclick="go('gratisan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Gratisan</span><span class="nav-count" id="cGratisan">0</span></button>
-      <div class="side-group">Pribadi</div>
-      <button class="nav-item" data-page="kuliah" onclick="go('kuliah')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span>Kuliah</span></button>
       <div class="side-group">Lainnya</div>
       <button class="nav-item" data-page="catatan" onclick="go('catatan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>Catatan</span></button>
       <button class="nav-item" id="navApk" onclick="installApp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span>Pasang aplikasi</span></button>
@@ -600,13 +597,6 @@
           <div class="grid2" id="noteList"></div>
         </div>
       </section>
-
-      <!-- Halaman: Kuliah (Tuton Tracker, tampilannya tetap milik Tuton) -->
-      <section id="pageKuliah" class="page hidden">
-        <div id="kuliahMsg" class="card hidden" style="text-align:center; padding:28px 18px;"></div>
-        <iframe id="kuliahFrame" title="Tuton Tracker" style="width:100%; border:0; border-radius:14px; background:#fff; display:none;"></iframe>
-      </section>
-
       <!-- Halaman: Arsip -->
       <section id="pageArsip" class="page hidden">
         <div class="card">
@@ -1292,7 +1282,6 @@ const PAGES = {
   klien:     { title:'Klien',      sub:()=>`${clientGroups().length} klien tercatat` },
   gratisan:  { title:'Gratisan',   sub:()=>'Kirim template & logo gratis ke email PT klien' },
   catatan:   { title:'Catatan',    sub:()=>'NIK notaris, syarat PKP, dan catatan lainnya' },
-  kuliah:    { title:'Kuliah',     sub:()=>'Tuton Tracker, Universitas Terbuka' },
   arsip:     { title:'Arsip',      sub:()=>'Kerjaan yang dihapus, masih bisa dipulihkan' }
 };
 function todayLong(){ return new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' }); }
@@ -1311,43 +1300,16 @@ function go(page, opts){
   if(page==='catatan') loadNotes();
   if(page==='arsip') loadArchive();
   if(page==='gratisan') loadFreebies();
-  if(page==='kuliah') openKuliah();
   if(page==='ringkasan' && chart) setTimeout(()=>chart.resize(), 0);
 }
 function setTab(t){ go(t); } // nama lama
 
-// ── Kuliah: Tuton Tracker ikut login Dashboard Razan ─────────────
-// Alamat + kunci Tuton disimpan di Apps Script (Code.gs) dan dikirim setelah login,
-// lalu ditaruh di tempat yang dibaca Tuton. Kalau belum diisi, Tuton minta tempel manual seperti biasa.
-const TUTON_KEY = 'tuton.api.v1';
-let kuliahLoaded = false;
-async function openKuliah(){
-  const frame = document.getElementById('kuliahFrame'), msg = document.getElementById('kuliahMsg');
-  const sizeFrame = ()=>{ frame.style.height = Math.max(420, innerHeight - frame.getBoundingClientRect().top - 12) + 'px'; };
-  if(kuliahLoaded){ sizeFrame(); return; }
-  msg.classList.remove('hidden'); msg.textContent = 'Membuka Kuliah…'; frame.style.display = 'none';
-  try {
-    const t = await gsRun('api_getTuton');
-    if(t && t.url && t.kunci){
-      let cur = null; try { cur = JSON.parse(localStorage.getItem(TUTON_KEY)||'null'); } catch(e){}
-      if(!cur || cur.url !== t.url || cur.kunci !== t.kunci){
-        try { localStorage.setItem(TUTON_KEY, JSON.stringify({ url:t.url, kunci:t.kunci })); } catch(e){}
-      }
-    }
-  } catch(e){ /* tetap buka Tuton: pakai koneksi yang sudah ada atau minta tempel manual */ }
-  frame.src = 'tuton/index.html?embed=1';
-  frame.style.display = 'block'; msg.classList.add('hidden');
-  sizeFrame(); kuliahLoaded = true;
-}
-addEventListener('resize', ()=>{ if(tab==='kuliah' && kuliahLoaded) openKuliahSize(); });
-function openKuliahSize(){ const f=document.getElementById('kuliahFrame'); f.style.height = Math.max(420, innerHeight - f.getBoundingClientRect().top - 12) + 'px'; }
 
 function updatePageHeader(){
   const p = PAGES[tab] || PAGES.ringkasan;
   document.getElementById('pageTitle').textContent = p.title;
   document.getElementById('pageSub').textContent = p.sub();
   document.title = `${p.title} · Dashboard Razan`;
-  const add = document.querySelector('.tb-add'); if(add) add.style.display = tab==='kuliah' ? 'none' : '';
 }
 
 function toggleSide(open){
@@ -2508,7 +2470,7 @@ async function installApp(){
   let sel = 0, items = [];
   const PAGES_ = [
     ['Ringkasan','📊',()=>go('ringkasan')], ['Kerjaan','✅',()=>go('kerjaan')], ['Klien','🏢',()=>go('klien')],
-    ['Pelunasan','📧',()=>openPelunasan()], ['Gratisan','🎁',()=>go('gratisan')], ['Kuliah (Tuton)','🎓',()=>go('kuliah')],
+    ['Pelunasan','📧',()=>openPelunasan()], ['Gratisan','🎁',()=>go('gratisan')],
     ['Catatan','📝',()=>go('catatan')], ['Arsip','🗃️',()=>go('arsip')], ['Keamanan','🛡️',()=>openSecurity()]
   ];
   const ACTS_ = [
