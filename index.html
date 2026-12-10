@@ -785,7 +785,9 @@
     </div>
     <div class="form">
       <label class="field full">Pilih klien
-        <select id="pNama" onchange="onPelClient()"></select>
+        <input id="pNama" list="pNamaList" placeholder="Ketik nama perusahaan…" autocomplete="off" oninput="onPelClient()" onchange="onPelClient()" />
+        <datalist id="pNamaList"></datalist>
+        <span id="pNamaHint" class="card-note hidden" style="margin:6px 0 0;"></span>
       </label>
       <label class="field">Email PT<input id="pEmail" autocomplete="off" /></label>
       <label class="field">Password email (opsional)<input id="pEmailPass" autocomplete="off" /></label>
@@ -1830,8 +1832,8 @@ async function restoreJob(id){
 // ── Pelunasan ─────────────────────────────────────────────────────
 function openPelunasan(prefill){
   const groups = clientGroups().slice().sort((a,b)=>a.nama.localeCompare(b.nama));
-  document.getElementById('pNama').innerHTML = '<option value="">— pilih klien —</option>' +
-    groups.map(c=>`<option value="${esc(c.nama)}">${esc(c.nama)}</option>`).join('');
+  document.getElementById('pNamaList').innerHTML = groups.map(c=>`<option value="${esc(c.nama)}"></option>`).join('');
+  setVal('pNama',''); document.getElementById('pNamaHint').classList.add('hidden');
   ['pEmail','pEmailPass','pOssUser','pOssPass','pCtxUser','pCtxPass'].forEach(id=>setVal(id,''));
   document.getElementById('pelOut').classList.add('hidden');
   if(prefill){
@@ -1841,9 +1843,18 @@ function openPelunasan(prefill){
   openModal('mPel');
 }
 
-function onPelClient(){
+// Nama klien yang cocok persis dengan data (kosong kalau belum ada).
+function pelNama(){
   const c = clientGroups().find(g=>g.key===norm(document.getElementById('pNama').value));
+  return c ? c.nama : '';
+}
+function onPelClient(){
+  const raw = document.getElementById('pNama').value.trim();
+  const c = clientGroups().find(g=>g.key===norm(raw));
   document.getElementById('pelOut').classList.add('hidden');
+  const hint = document.getElementById('pNamaHint');
+  hint.textContent = 'Belum ada klien dengan nama itu. Pilih dari daftar yang muncul.';
+  hint.classList.toggle('hidden', !raw || !!c);
   if(!c) return;
   setVal('pEmail', firstFilled(c.jobs,'email'));
   setVal('pEmailPass', firstFilled(c.jobs,'emailPass'));
@@ -1854,8 +1865,8 @@ function onPelClient(){
 }
 
 function generatePelunasan(){
-  const nama = document.getElementById('pNama').value;
-  if(!nama){ toast('Pilih klien dulu'); return; }
+  const nama = pelNama();
+  if(!nama){ toast(document.getElementById('pNama').value.trim() ? 'Klien belum ada. Pilih dari daftar yang muncul.' : 'Ketik nama klien dulu'); document.getElementById('pNama').focus(); return; }
   const f = {
     email: getVal('pEmail'), emailPass: document.getElementById('pEmailPass').value,
     ossUser: getVal('pOssUser'), ossPass: document.getElementById('pOssPass').value,
@@ -1952,7 +1963,7 @@ function onPelFilePick(input){
 }
 
 async function sendPelunasan(){
-  const nama = document.getElementById('pNama').value;
+  const nama = pelNama();
   const to = getVal('pEmail');
   const subject = getVal('outSubject');
   const body = document.getElementById('outEmail').value;
@@ -2119,7 +2130,7 @@ async function removeFreebie(id){
 }
 
 function pelunasanToFreebie(){
-  const nama = document.getElementById('pNama').value;
+  const nama = pelNama();
   closeModal('mPel');
   openFreebie(nama);
 }
